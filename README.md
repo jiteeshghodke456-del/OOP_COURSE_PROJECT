@@ -6,7 +6,8 @@ The code is kept at student level, and every file has comments explaining **what
 **Live website:** https://jiteeshghodke456-del.github.io/OOP_COURSE_PROJECT/  
 **Java server:** https://secure-bank-api-xudh.onrender.com/api/health  
 **Revision sheet for the viva:** [VIVA_NOTES.md](VIVA_NOTES.md)  
-**Who explains which part:** [TEAM_PARTS.md](TEAM_PARTS.md)
+**Who explains which part:** [TEAM_PARTS.md](TEAM_PARTS.md)  
+**Easy plain-Java version for explaining:** [student-version/](student-version/README.md)
 
 ```
  Browser (GitHub Pages)                    Java server (Spring Boot)
