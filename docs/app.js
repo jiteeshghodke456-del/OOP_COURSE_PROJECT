@@ -252,10 +252,24 @@ $("login-form").onsubmit = (event) => {
       form.reset();
       await showDashboard();
     } catch (error) {
-      showMessage($("auth-message"), error.message, false);
+      showMessage($("auth-message"), error.message + demoAccountHint(form.username.value), false);
     }
   });
 };
+
+// Accounts made earlier in Demo mode live only in this browser, not on the Java server.
+function demoAccountHint(username) {
+  if (!usingServer) return "";
+  try {
+    const demo = JSON.parse(localStorage.getItem("securebank-demo") || '{"accounts":{}}');
+    if (demo.accounts[username.trim().toLowerCase()]) {
+      return " (This account was created in Demo mode and only exists in this browser. Please create it again with \"Create account\".)";
+    }
+  } catch (ignored) {
+    // no saved demo data
+  }
+  return "";
+}
 
 $("register-form").onsubmit = (event) => {
   event.preventDefault();
@@ -341,29 +355,63 @@ function serverAddress() {
   return ""; // same address as this page (when Spring Boot serves the site locally)
 }
 
+let usingServer = false;
+
+// Asks the Java server "are you up?". Returns the health JSON, or null if it did not answer in time.
+async function checkServer(address, seconds) {
+  try {
+    const response = await fetch(address + "/api/health", { cache: "no-store", signal: AbortSignal.timeout(seconds * 1000) });
+    return response.ok ? await response.json() : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 async function start() {
   const pill = $("mode-pill");
+  const banner = $("demo-banner");
   const address = serverAddress();
-  if (address !== null) {
-    pill.textContent = "Connecting to Java server…";
-    try {
-      // Free hosting can take up to a minute to wake up, so we wait up to 70 seconds.
-      const response = await fetch(address + "/api/health", { signal: AbortSignal.timeout(70000) });
-      const health = await response.json();
-      if (response.ok) {
-        bank = serverBank(address);
-        pill.textContent = "● Live · " + health.server + " server";
-        pill.classList.add("live");
-      }
-    } catch (error) {
-      console.warn("Java server not reachable, using Demo mode.", error);
+
+  if (address) {
+    // A server address is configured: never fall back to Demo mode silently.
+    // The free server sleeps when unused and can take about a minute to wake up, so we keep trying.
+    let health = null;
+    for (let attempt = 1; attempt <= 6 && !health; attempt++) {
+      pill.textContent = attempt === 1 ? "Connecting to Java server…" : "Waking up Java server… (" + attempt + "/6)";
+      health = await checkServer(address, 30);
+    }
+    if (!health) {
+      pill.textContent = "Server offline";
+      banner.textContent = "The Java server is not answering right now. It may still be starting up. ";
+      const retry = document.createElement("button");
+      retry.className = "btn ghost";
+      retry.textContent = "Try again";
+      retry.onclick = () => location.reload();
+      banner.append(retry);
+      banner.classList.remove("hidden");
+      $("auth-view").classList.add("hidden"); // nothing to log in to until the server answers
+      return;
+    }
+    bank = serverBank(address);
+    usingServer = true;
+    pill.textContent = "● Live · " + health.server + " server";
+    pill.classList.add("live");
+  } else if (address === "") {
+    // Local run: the website is served by Spring Boot itself.
+    const health = await checkServer(address, 10);
+    if (health) {
+      bank = serverBank(address);
+      usingServer = true;
+      pill.textContent = "● Live · " + health.server + " server";
+      pill.classList.add("live");
     }
   }
+
   if (!bank) {
     bank = demoBank();
     pill.textContent = "Demo mode";
     pill.classList.add("demo");
-    $("demo-banner").classList.remove("hidden");
+    banner.classList.remove("hidden");
   }
   if (bank.hasSession()) await showDashboard();
   else showAuth();
