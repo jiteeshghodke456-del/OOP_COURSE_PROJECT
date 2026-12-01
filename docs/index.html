@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureBank · Java fintech demo</title>
+  <meta name="description" content="Student OOP project: create an account and send money to friends. Shows why banks trust Java.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23134e4a'/><path d='M16 6 7 10v2h18v-2zM9 14v8h3v-8zm5.5 0v8h3v-8zM20 14v8h3v-8zM7 24v2h18v-2z' fill='white'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 6 7 10v2h18v-2zM9 14v8h3v-8zm5.5 0v8h3v-8zM20 14v8h3v-8zM7 24v2h18v-2z"/></svg>
+      </span>
+      <span><strong>SecureBank</strong><small>OOP course project</small></span>
+    </div>
+    <span class="mode-pill" id="mode-pill">Checking server…</span>
+  </header>
+
+  <div class="banner hidden" id="demo-banner" role="status">
+    <strong>Demo mode.</strong> No Java server is connected, so accounts are saved only in this browser.
+    To let different people on different devices send money to each other, deploy the Java server
+    (one click, see <a href="https://github.com/jiteeshghodke456-del/OOP_COURSE_PROJECT#deploy-the-java-server" target="_blank" rel="noopener">README</a>).
+  </div>
+
+  <main>
+    <!-- ========== SIGN IN / SIGN UP ========== -->
+    <section class="card auth" id="auth-view" aria-labelledby="auth-title">
+      <h1 id="auth-title">Send money to friends,<br>safely.</h1>
+      <p class="muted">Create an account, get <b>₹1,000</b> of play money, and transfer it to anyone by username.</p>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" id="tab-login" aria-selected="true">Sign in</button>
+        <button role="tab" class="tab" id="tab-register" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="login-form" class="form">
+        <label>Username <input name="username" autocomplete="username" required maxlength="20"></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+
+      <form id="register-form" class="form hidden">
+        <label>Full name <input name="fullName" autocomplete="name" required maxlength="60"></label>
+        <label>Username
+          <input name="username" autocomplete="username" required pattern="[a-z0-9_]{3,20}" maxlength="20"
+                 title="3-20 characters: lowercase letters, numbers or _">
+          <small>Friends send money to this name. Lowercase letters, numbers, _</small>
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72">
+          <small>At least 8 characters. Stored only as a BCrypt hash.</small>
+        </label>
+        <label>Account type
+          <select name="accountType">
+            <option value="SAVINGS">Savings · max ₹500 per transfer</option>
+            <option value="CURRENT">Current · max ₹10,000 per transfer</option>
+          </select>
+          <small>Two Java subclasses of the abstract Account class (inheritance + polymorphism).</small>
+        </label>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+
+      <p class="message" id="auth-message" role="alert"></p>
+    </section>
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="dashboard hidden" id="dashboard-view">
+      <div class="card balance-card">
+        <div>
+          <span class="label">Available balance</span>
+          <div class="balance" id="balance">₹0.00</div>
+          <span class="muted">Signed in as <b id="who"></b> · <span id="fullname"></span></span>
+          <div class="muted small" id="acct-type"></div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="refresh-btn" type="button">Refresh</button>
+          <button class="btn ghost" id="logout-btn" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Send money</h2>
+          <form id="transfer-form" class="form">
+            <label>To username <input name="toUsername" required maxlength="20" autocomplete="off"></label>
+            <label>Amount (₹) <input name="amount" type="number" min="0.01" max="1000000" step="0.01" required inputmode="decimal"></label>
+            <label>Note (optional) <input name="note" maxlength="100" autocomplete="off"></label>
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+          <p class="message" id="transfer-message" role="alert"></p>
+        </div>
+
+        <div class="card">
+          <h2>Recent activity</h2>
+          <ul class="history" id="history"></ul>
+          <p class="muted empty" id="history-empty">No transfers yet. Ask a friend for their username!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== WHY JAVA ========== -->
+    <section class="why" aria-labelledby="why-title">
+      <h2 id="why-title">Why do banks build on Java?</h2>
+      <p class="muted">Each point below is used in this project. Click a card to read the code (every file has comments explaining it).</p>
+      <div class="why-grid" id="why-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Student project · Java 17 + Spring Boot + Spring Security ·
+    <a href="https://github.com/jiteeshghodke456-del/OOP_COURSE_PROJECT" target="_blank" rel="noopener">Source code</a>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Keep Linux line endings for the Maven wrapper so it runs inside Docker / GitHub Actions.
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
